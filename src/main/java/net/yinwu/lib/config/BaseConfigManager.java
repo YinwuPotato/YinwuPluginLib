@@ -36,7 +36,7 @@ public class BaseConfigManager implements ConfigHolder {
 
     protected final JavaPlugin plugin;
     private final Map<String, Object> cache = new ConcurrentHashMap<>();
-    private FileConfiguration config;
+    private volatile FileConfiguration config;
 
     public BaseConfigManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -69,40 +69,34 @@ public class BaseConfigManager implements ConfigHolder {
         cache.remove(path);
     }
 
-    /** Cast the cached value or fall back to raw config. */
-    @SuppressWarnings("unchecked")
-    private <T> T get(String path, T fallback) {
-        Object v = cache.get(path);
-        if (v != null) return (T) v;
-        // raw fallback
-        if (raw().contains(path)) {
-            return (T) raw().get(path);
-        }
-        return fallback;
-    }
-
+    // Preserve Bukkit numeric conversion and only query raw YAML on a cache miss.
     @Override
     public int getInt(String path) {
-        return get(path, raw().getInt(path, 0));
+        Object value = cache.get(path);
+        return value instanceof Number number ? number.intValue() : raw().getInt(path, 0);
     }
 
     @Override
     public double getDouble(String path) {
-        return get(path, raw().getDouble(path, 0.0));
+        Object value = cache.get(path);
+        return value instanceof Number number ? number.doubleValue() : raw().getDouble(path, 0.0);
     }
 
     @Override
     public boolean getBoolean(String path) {
-        return get(path, raw().getBoolean(path, false));
+        Object value = cache.get(path);
+        return value instanceof Boolean flag ? flag : raw().getBoolean(path, false);
     }
 
     @Override
     public String getString(String path) {
-        return get(path, raw().getString(path));
+        Object value = cache.get(path);
+        return value instanceof String text ? text : raw().getString(path);
     }
 
     @Override
     public long getLong(String path) {
-        return get(path, raw().getLong(path, 0L));
+        Object value = cache.get(path);
+        return value instanceof Number number ? number.longValue() : raw().getLong(path, 0L);
     }
 }

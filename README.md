@@ -1,10 +1,17 @@
 # YinwuPluginLib · 插件共享库
 
-**v1.0.3** · [下载最新版](https://github.com/YinwuPotato/YinwuPluginLib/releases/latest) · Java 21 · Paper / Folia · [LGPL-3.0](LICENSE)
+**v1.0.4** · [下载 YinwuPluginLib-1.0.4.jar](https://github.com/YinwuPotato/YinwuPluginLib/releases/download/v1.0.4/YinwuPluginLib-1.0.4.jar) · [最新发布](https://github.com/YinwuPotato/YinwuPluginLib/releases/latest) · Java 21 · Paper / Folia 1.21.8 · [LGPL-3.0](LICENSE)
 
 为 Yinwu 系列插件提供生命周期管理、Folia 调度、跨插件服务接口、界面与物品工具。
 
 > 本库供插件开发者使用。使用本库的插件在构建时将其打包，服务器管理员无需把共享库放进 `plugins/`。
+
+## v1.0.4 更新 · 配置数值读取与缓存
+
+- 修复 YAML 中的整数通过 `getLong` 或 `getDouble` 读取时可能抛出的类型转换异常。缓存中的数值也按目标类型转换。
+- 当缓存已包含适用的值时，读取过程直接返回结果。缺少缓存或类型不符时，交给 Bukkit 对应的配置读取方法处理。
+
+开发者请将依赖更新为 `net.yinwu:YinwuPluginLib:1.0.4`，再重新打包引用它的插件。服务器管理员只需换用内嵌新版共享库的插件。
 
 ## 功能
 
@@ -16,7 +23,7 @@
 | **AbstractGUI** | GUI 框架模板，自动玩家跟踪、点击转发 |
 | **ItemBuilder** | 流式 ItemStack 构建器 |
 | **I18n** | 多语言支持（lang/*.yml） |
-| **BaseConfigManager** | 线程安全配置管理器（ConcurrentHashMap 缓存） |
+| **BaseConfigManager** | 配置管理器，支持并发缓存与数值类型转换 |
 | **NamespacedKeyCache** | 热路径 NamespacedKey 缓存 |
 | **ThreadSafe** | 线程安全集合工厂 |
 
@@ -55,7 +62,7 @@ net.yinwu.lib
 供其他插件使用时，先安装父 POM 和共享库。只生成 JAR 可在本仓库运行 `mvn clean package`。
 
 ```bash
-git clone https://github.com/YinwuPotato/YinwuPluginLib.git
+git clone --branch v1.0.4 --depth 1 https://github.com/YinwuPotato/YinwuPluginLib.git
 cd YinwuPluginLib
 mvn -N -f parent/pom.xml install
 mvn clean install
@@ -67,11 +74,11 @@ mvn clean install
 <dependency>
     <groupId>net.yinwu</groupId>
     <artifactId>YinwuPluginLib</artifactId>
-    <version>1.0.3</version>
+    <version>1.0.4</version>
 </dependency>
 ```
 
-生成的文件为 `target/YinwuPluginLib-1.0.3.jar`。
+生成的文件为 `target/YinwuPluginLib-1.0.4.jar`。
 
 ## 设计原则
 
