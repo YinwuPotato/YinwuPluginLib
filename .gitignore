@@ -1,6 +1,12 @@
-target/
-
-### 构建/运行产物（统一补充）###
-dependency-reduced-pom.xml
-*.stackdump
+/target/
+/.idea/
+*.iml
+/.vscode/
+/.classpath
+/.project
+/.settings/
+*.log
 *.jar
+/dependency-reduced-pom.xml
+.DS_Store
+Thumbs.db

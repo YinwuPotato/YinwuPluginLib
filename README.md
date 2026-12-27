@@ -1,33 +1,26 @@
-# YinwuPluginLib — Yinwu插件库
-# YinwuPluginLib — Shared Library
+# YinwuPluginLib · 插件共享库
 
-**最新版本：v1.0.3** | [下载 Release](https://github.com/YinwuPotato/YinwuPluginLib/releases/tag/v1.0.3)
+**v1.0.3** · [下载最新版](https://github.com/YinwuPotato/YinwuPluginLib/releases/latest) · Java 21 · Paper / Folia · [LGPL-3.0](LICENSE)
 
-Shared library providing base classes, scheduling, API interfaces, and utilities for all Yinwu plugins.
+为 Yinwu 系列插件提供生命周期管理、Folia 调度、跨插件服务接口、界面与物品工具。
 
-Yinwu 插件集共享库，提供所有子模块的基础设施：基类、调度器、API接口、工具集合。
+> 本库供插件开发者使用。使用本库的插件在构建时将其打包，服务器管理员无需把共享库放进 `plugins/`。
 
-> ⚡ 完全兼容 Folia 区域线程调度，零 NMS。
-
----
-
-## Features | 功能
+## 功能
 
 | 模块 | 说明 |
 |------|------|
-| 🏗️ **YinwuPlugin** | 模板方法基类，封装 Folia 检测、配置加载、生命周期 |
-| ⏰ **SchedulerUtil** | Folia 调度器封装（Global/Region/Entity/Async） |
-| 🔌 **API 接口** | EnchantAPI / ForgeAPI / RaidAPI，通过 ServicesManager 调用；跨插件联动走 YinwuServiceBridge 反射桥 |
-| 🖥️ **AbstractGUI** | GUI 框架模板，自动玩家跟踪、点击转发 |
-| 🛠️ **ItemBuilder** | 流式 ItemStack 构建器 |
-| 🌐 **I18n** | 多语言支持（lang/*.yml） |
-| ⚙️ **BaseConfigManager** | 线程安全配置管理器（ConcurrentHashMap 缓存） |
-| 🏷️ **NamespacedKeyCache** | 热路径 NamespacedKey 缓存 |
-| 🧵 **ThreadSafe** | 线程安全集合工厂 |
+| **YinwuPlugin** | 模板方法基类，封装 Folia 检测、配置加载、生命周期 |
+| **SchedulerUtil** | Folia 调度器封装（Global/Region/Entity/Async） |
+| **API 接口** | EnchantAPI / ForgeAPI / RaidAPI，通过 ServicesManager 调用；跨插件联动走 YinwuServiceBridge 反射桥 |
+| **AbstractGUI** | GUI 框架模板，自动玩家跟踪、点击转发 |
+| **ItemBuilder** | 流式 ItemStack 构建器 |
+| **I18n** | 多语言支持（lang/*.yml） |
+| **BaseConfigManager** | 线程安全配置管理器（ConcurrentHashMap 缓存） |
+| **NamespacedKeyCache** | 热路径 NamespacedKey 缓存 |
+| **ThreadSafe** | 线程安全集合工厂 |
 
----
-
-## Architecture | 架构
+## 架构
 
 ```
 net.yinwu.lib
@@ -55,49 +48,43 @@ net.yinwu.lib
     └── ThreadSafe
 ```
 
----
+## 从源码构建
 
-## Build | 构建
+使用 JDK 21 和 Maven 3.9，按 Paper API 1.21.8 编译。仓库内的 [父 POM](parent/pom.xml) 管理编译和打包配置。
+
+供其他插件使用时，先安装父 POM 和共享库。只生成 JAR 可在本仓库运行 `mvn clean package`。
 
 ```bash
 git clone https://github.com/YinwuPotato/YinwuPluginLib.git
 cd YinwuPluginLib
+mvn -N -f parent/pom.xml install
 mvn clean install
 ```
 
-产出：`target/YinwuPluginLib-1.0.3.jar`
+在插件的 `pom.xml` 中添加下列依赖，并使用 Maven Shade 打包。Paper API 由服务器提供，依赖范围设为 `provided`。
 
-> 用 `install` 而不是 `package`：其它 Yinwu 插件都依赖本库，而它不在 Maven 中央仓库。
-> `install` 会把它装进本地仓库（`~/.m2`），下游插件才能 `mvn clean package`。
-> 父 POM（`net.yinwu:YinwuPlugins:1.0.1`）已随仓库提供在 `parent/pom.xml`，无需额外操作。
+```xml
+<dependency>
+    <groupId>net.yinwu</groupId>
+    <artifactId>YinwuPluginLib</artifactId>
+    <version>1.0.3</version>
+</dependency>
+```
 
-**只构建本库、不安装**（不需要下游插件时）：`mvn clean package`
+生成的文件为 `target/YinwuPluginLib-1.0.3.jar`。
 
----
-
-## Dependencies | 依赖
-
-- **Paper API 1.21.8**（provided）
-
----
-
-## Design Principles | 设计原则
+## 设计原则
 
 - **Folia First** — 调度和线程安全从设计之初即考虑
 - **零 NMS** — 纯 Paper/Folia API
 - **Java 21** — records、switch expressions、pattern matching
 
----
-
-
-## License | 许可证
-
-LGPL-3.0 —— 见 [LICENSE](LICENSE)。
-
----
-
-## Links | 链接
+## 相关链接
 
 - 仓库：[github.com/YinwuPotato/YinwuPluginLib](https://github.com/YinwuPotato/YinwuPluginLib)
 - 关联模块：YinwuForge | YinwuRaid | YinwuEnchant
 - 作者：Qumingjam
+
+## 许可证
+
+本项目采用 [GNU LGPL v3](LICENSE)。配套的 GNU GPL v3 全文见 [COPYING](COPYING)。
